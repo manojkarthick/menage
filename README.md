@@ -4,7 +4,7 @@ A terminal UI for auditing, verifying, and pruning Claude Code's auto memory (`~
 
 Claude Code accumulates project memories over time, and they quietly drift: branches get merged, conventions change, files move, or `MEMORY.md` falls out of sync with the files on disk. `ménage` lets you review those memories one at a time, check them against their repositories, and apply cleanups in one batch.
 
-![Home screen with a live preview of the selected API v1 schema freeze memory](docs/screenshots/home.png)
+![Home screen with a live preview of the selected API v1 schema freeze memory](https://raw.githubusercontent.com/manojkarthick/menage/main/docs/screenshots/home.png)
 
 ## How it works
 
@@ -13,12 +13,23 @@ Claude Code accumulates project memories over time, and they quietly drift: bran
 3. **Decide and edit.** Step through entries one at a time and decide whether to keep or delete them, re-index orphans, or remove dangling links. You can manually edit an entry, accept or refine a suggested fix, or ask Claude to revise an entry using custom instructions. Every edit shows you a diff of the changes before you accept it.
 4. **Apply in one batch.** Nothing is written to disk while you review. At the end of a session, the summary screen lists every decision and pending change. Confirm to apply them, or quit without saving.
 
-![Reviewing the proposed diff for the outdated API v1 schema freeze memory and its MEMORY.md entry](docs/screenshots/diff.png)
+![Reviewing the proposed diff for the outdated API v1 schema freeze memory and its MEMORY.md entry](https://raw.githubusercontent.com/manojkarthick/menage/main/docs/screenshots/diff.png)
+
+## Installation
+
+```sh
+uv tool install menage
+```
+
+Or for local development:
+
+```sh
+make install                                        # editable install on PATH via uv
+```
 
 ## Usage
 
 ```sh
-make install                                        # installs `menage` on PATH via uv
 menage [--root DIR] [--model MODEL] [--effort LEVEL]
 ```
 
@@ -26,7 +37,7 @@ To try the UI without touching your real memories, run `menage demo` (runs offli
 
 ## Settings
 
-Copy [`config.example.toml`](config.example.toml) to `~/.config/menage/config.toml` (or `$XDG_CONFIG_HOME/menage/config.toml`). See [`config.example.toml`](config.example.toml) for all available options and defaults.
+Copy [`config.example.toml`](https://github.com/manojkarthick/menage/blob/main/config.example.toml) to `~/.config/menage/config.toml` (or `$XDG_CONFIG_HOME/menage/config.toml`). See [`config.example.toml`](https://github.com/manojkarthick/menage/blob/main/config.example.toml) for all available options and defaults.
 
 ## Under the hood
 

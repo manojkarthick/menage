@@ -1,0 +1,104 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+# Queue concurrent pushes to main so release-please never races on the release PR,
+# and never cancel a run mid-publish.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Tags created with GITHUB_TOKEN trigger no other workflow, so building,
+  # uploading release assets, and publishing to PyPI run here behind the gate.
+  build:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+
+      - uses: astral-sh/setup-uv@v10
+
+      - name: Run quality gate
+        run: |
+          uv sync --locked
+          uv lock --check
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run ty check src
+          uv run pytest
+
+      - name: Build distributions
+        run: uv build --no-sources
+
+      - name: Verify built wheel
+        run: |
+          uv tool install dist/*.whl --force
+          export PATH="$HOME/.local/bin:$PATH"
+          menage --help
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" dist/* --clobber
+
+      - name: Upload build artifacts for publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: [release-please, build]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: astral-sh/setup-uv@v10
+
+      - name: Check if version exists on PyPI
+        id: pypi-check
+        run: |
+          if curl -fsS -o /dev/null "https://pypi.org/pypi/menage/${{ needs.release-please.outputs.version }}/json"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "menage ${{ needs.release-please.outputs.version }} already exists on PyPI; skipping publish."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to PyPI
+        if: steps.pypi-check.outputs.exists != 'true'
+        run: uv publish dist/*
