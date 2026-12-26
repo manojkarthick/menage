@@ -1,0 +1,34 @@
+cwd = "code/billing"
+cwd_gone = false
+
+[[memories]]
+file = "project_tax_rounding.md"
+title = "Half-even tax rounding"
+hook = "Invoice line taxes round half-to-even at the line-item level"
+type = "project"
+modified_ago = "12d"
+body = """\
+Round tax amounts half-to-even per line item before summing invoice totals.
+
+**Why:** Matches the accounting ledger reconciliation rules.
+**How to apply:** Use `ROUND_HALF_EVEN` on each line item in `tax.py`."""
+
+[memories.verdict]
+verdict = "accurate"
+summary = "src/billing/tax.py uses Decimal.quantize with ROUND_HALF_EVEN per line item."
+evidence = ["src/billing/tax.py:42 uses ROUND_HALF_EVEN"]
+
+[[memories]]
+file = "user_pr_style.md"
+title = "Small focused PRs"
+hook = "Split refactors from behavioral changes in separate PRs"
+type = "user"
+modified_ago = "8d"
+body = """\
+Keep PRs focused on a single concern; separate mechanical refactors from behavior changes."""
+
+[memories.verdict]
+verdict = "unknown"
+summary = "User workflow preference; nothing in the repository contradicts it."
+evidence = []
+verified_ago = "3h"

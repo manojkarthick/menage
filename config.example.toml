@@ -1,0 +1,24 @@
+# ménage configuration
+# Copy to ~/.config/menage/config.toml (or $XDG_CONFIG_HOME/menage/config.toml).
+
+# Verify every queued memory in the background while reviewing.
+# Default: true
+preverify = true
+
+# Model for agentic edit (amend) and verify.
+# Leave unset to use Claude Code's default. Overridden by --model.
+# model = "sonnet"
+
+# Reasoning effort for agentic edit (amend) and verify: low, medium, high, xhigh, or max.
+# Leave unset to use Claude Code's default. Overridden by --effort.
+# effort = "medium"
+
+# Reuse cached verification results for this duration (e.g. "6h", "30m", "1d 12h").
+# Set to "0" or "0s" to disable caching.
+# Default: "6h"
+verify_cache_ttl = "6h"
+
+# Dim and skip recently reviewed memories for this duration (e.g. "7d", "1w", "2 days").
+# Set to "0" or "0s" to disable cooldown.
+# Default: "7d"
+review_cooldown = "7d"

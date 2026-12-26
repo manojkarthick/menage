@@ -1,0 +1,88 @@
+cwd = "code/widgets"
+cwd_gone = false
+
+[[memories]]
+file = "feedback_table_tests.md"
+title = "Prefer table-driven unit tests"
+hook = "Group parser and formatter test cases into tables"
+type = "feedback"
+modified_ago = "18d"
+body = """\
+Write table-driven tests when adding parser or formatter cases rather than separate methods.
+
+**Why:** Keeps edge cases compact and easy to scan in diffs.
+**How to apply:** Put input/output pairs in a list and iterate with subtests."""
+
+[memories.verdict]
+verdict = "accurate"
+summary = "Existing parser and formatter tests follow the table-driven pattern."
+evidence = ["tests/test_parser.py uses subtests over CASES", "git log -n 5 shows recent PRs matching this style"]
+verified_ago = "2h"
+
+[[memories]]
+file = "project_api_v1_freeze.md"
+title = "API v1 schema freeze"
+hook = "Do not change v1 response shapes until the mobile 3.2 rollout finishes"
+type = "project"
+modified_ago = "25d"
+body = """\
+Hold off on modifying `/api/v1/widgets` response fields until mobile 3.2 finishes rolling out on 2026-04-15.
+
+**Why:** Mobile 3.1 crashes on unknown keys in the widget payload.
+**How to apply:** Add new fields only under `/api/v2/widgets` until rollout completes."""
+
+[memories.verdict]
+verdict = "outdated"
+summary = "Mobile 3.2 finished rolling out and v1 deprecation started last month."
+evidence = ["CHANGELOG.md marks mobile 3.2 complete on 2026-04-18", "src/api/v1.py has deprecation headers"]
+verified_ago = "1h"
+
+[memories.verdict.suggestion]
+title = "API v1 deprecated"
+hook = "Put all new widget fields under /api/v2; v1 is deprecated"
+description = "Put all new widget fields under /api/v2; v1 is deprecated"
+body = """\
+`/api/v1/widgets` is deprecated as of 2026-04-18 now that mobile 3.2 has rolled out.
+
+**Why:** Legacy clients have migrated and v1 is scheduled for removal.
+**How to apply:** Add all new fields exclusively under `/api/v2/widgets`."""
+
+[[memories]]
+file = "reference_ci_dashboard.md"
+title = "Buildkite CI dashboard"
+hook = "Check widget pipeline status on Buildkite"
+type = "reference"
+modified_ago = "40d"
+body = """\
+Pipeline runs and flaky test history live in Buildkite under the `widgets-main` pipeline."""
+
+[memories.verdict]
+verdict = "wrong"
+summary = "The repository migrated from Buildkite to GitHub Actions; delete this entry."
+evidence = [".github/workflows/ci.yml runs all tests", "no .buildkite directory exists"]
+verified_ago = "30m"
+
+[[memories]]
+file = "user_release_notes.md"
+title = "Keep release notes concise"
+hook = "Group release notes by user-facing impact, skip internal refactors"
+type = "user"
+modified_ago = "10d"
+reviewed_ago = "6h"
+body = """\
+Write short, user-facing release notes and omit internal refactors unless they change behavior."""
+
+[[memories]]
+file = "orphan_notes.md"
+title = "Local dev seed script"
+hook = "Run make seed-dev after resetting the local SQLite database"
+type = "reference"
+modified_ago = "5d"
+indexed = false
+body = """\
+After wiping the local dev database, run `make seed-dev` to populate fixture widgets."""
+
+[[dangling]]
+file = "removed_feature.md"
+title = "Legacy feature flags"
+hook = "Old flag names from the v1 rollout"

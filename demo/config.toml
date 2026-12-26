@@ -1,0 +1,10 @@
+# Non-default configuration used by `menage demo`.
+# Exercises custom model/effort and human-readable duration settings against
+# the demo fixtures (e.g. 2h 30m expires the 3h verdict while keeping newer
+# ones cached; 12h keeps the 6h-old review in cooldown).
+
+preverify = true
+model = "sonnet"
+effort = "low"
+verify_cache_ttl = "2h 30m"
+review_cooldown = "12h"

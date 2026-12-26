@@ -1,0 +1,16 @@
+cwd = "worktrees/old-worktree"
+cwd_gone = true
+
+[[memories]]
+file = "project_migration_hold.md"
+title = "Hold Postgres 17 upgrade"
+hook = "Wait for managed provider maintenance window before upgrading"
+type = "project"
+modified_ago = "30d"
+body = """\
+Do not bump the Postgres image to 17 until the Q1 maintenance window closes."""
+
+[memories.verdict]
+verdict = "unknown"
+summary = "Repository directory is not available locally; cannot check current Postgres version."
+evidence = []
